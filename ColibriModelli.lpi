@@ -66,6 +66,11 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="uLang"/>
       </Unit>
+      <Unit>
+        <Filename Value="uabout.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="uAbout"/>
+      </Unit>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

@@ -3,7 +3,7 @@ program ColibriModelli;
 {$mode objfpc}{$H+}
 
 uses
-  Interfaces, Forms, uMain, uControls, uGdi, uColibri, uLang;
+  Interfaces, Forms, uMain, uControls, uGdi, uColibri, uLang, uAbout;
 
 {$R *.res}
 

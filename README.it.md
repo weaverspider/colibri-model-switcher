@@ -62,6 +62,7 @@ C:\lazarus\lazbuild.exe ColibriModelli.lpi
 | `ugdi.pas` | Disegno con bordi morbidi tramite GDI+ |
 | `ucolibri.pas` | Ricerca di Colibrì, lettura dello stato, cambio di modello |
 | `ulang.pas` | Le due lingue |
+| `uabout.pas` | La finestra Informazioni |
 
 Gran parte della finestra è disegnata dal codice, quindi nell'editor visuale appare quasi vuota.
 

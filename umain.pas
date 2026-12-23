@@ -25,7 +25,7 @@ type
   private
     FBrand: TBrand;
     FHero: THero;
-    FOpenBtn, FPowerBtn, FLogBtn, FRefreshBtn, FLangBtn: TFlatButton;
+    FOpenBtn, FPowerBtn, FLogBtn, FRefreshBtn, FLangBtn, FAboutBtn: TFlatButton;
     FAutoOpen: TToggle;
     FHeading, FHint, FEmpty: TLabel;
     FRows: array of TModelRow;
@@ -62,6 +62,7 @@ type
     procedure RefreshClick(Sender: TObject);
     procedure ToggleClick(Sender: TObject);
     procedure LangClick(Sender: TObject);
+    procedure AboutClick(Sender: TObject);
   end;
 
 var
@@ -70,7 +71,7 @@ var
 implementation
 
 uses
-  Windows, UxTheme, LazFileUtils, LazUTF8, uLang;
+  Windows, UxTheme, LazFileUtils, LazUTF8, uLang, uAbout;
 
 {$R *.lfm}
 
@@ -168,6 +169,7 @@ begin
 
   FBrand := TBrand.Create(Self);
   FBrand.Parent := Self;
+  FAboutBtn := MakeButton('Info', bsQuiet, Self, @AboutClick);
   FLangBtn := MakeButton('', bsQuiet, Self, @LangClick);
   FAutoOpen := TToggle.Create(Self);
   FAutoOpen.Parent := Self;
@@ -301,10 +303,11 @@ var
 begin
   M := S(28);
   W := ClientWidth - 2 * M;
-  FBrand.SetBounds(M, S(20), S(300), S(50));
+  FBrand.SetBounds(M, S(20), S(240), S(50));
   FAutoOpen.SetBounds(ClientWidth - M - S(260), S(28), S(260), S(32));
 
   FLangBtn.SetBounds(FAutoOpen.Left - S(88), S(28), S(84), S(32));
+  FAboutBtn.SetBounds(FLangBtn.Left - S(64), S(28), S(60), S(32));
 
   FHero.SetBounds(M, S(84), W, S(128));
   FHero.RightSpace := S(290);
@@ -599,6 +602,11 @@ begin
   if Lang = lgItalian then SetLang('en') else SetLang('it');
   SaveSettings(True);
   ApplyLanguage;
+end;
+
+procedure TMainForm.AboutClick(Sender: TObject);
+begin
+  ShowAbout(Self, FColi.Folder);
 end;
 
 procedure TMainForm.AnimTimerTimer(Sender: TObject);

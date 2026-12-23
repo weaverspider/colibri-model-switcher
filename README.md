@@ -62,6 +62,7 @@ C:\lazarus\lazbuild.exe ColibriModelli.lpi
 | `ugdi.pas` | Anti-aliased drawing through GDI+ |
 | `ucolibri.pas` | Finding Colibrì, reading its state, switching model |
 | `ulang.pas` | The two languages |
+| `uabout.pas` | The information window |
 
 Most of the window is drawn by code, so it looks almost empty in the form designer.
 

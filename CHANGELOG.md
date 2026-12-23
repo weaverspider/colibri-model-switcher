@@ -8,3 +8,4 @@ First release.
 - One-click model switch, with the previous model restored on failure
 - Start, stop and open the Colibrì chat
 - English and Italian interface
+- Information window with version, license and links
