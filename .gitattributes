@@ -1,0 +1,7 @@
+* text=auto
+*.pas text
+*.lpr text
+*.lpi text
+*.lfm text
+*.ico binary
+*.png binary

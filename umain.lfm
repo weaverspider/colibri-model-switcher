@@ -1,0 +1,50 @@
+object MainForm: TMainForm
+  Left = 300
+  Height = 760
+  Top = 120
+  Width = 940
+  Caption = 'Colibr'#236' Modelli'
+  ClientHeight = 760
+  ClientWidth = 940
+  Color = 1512206
+  DesignTimePPI = 96
+  Position = poScreenCenter
+  LCLVersion = '4.8.0.0'
+  OnClose = FormClose
+  OnCloseQuery = FormCloseQuery
+  OnCreate = FormCreate
+  OnResize = FormResize
+  OnShow = FormShow
+  object ListBox: TScrollBox
+    Left = 28
+    Height = 466
+    Top = 274
+    Width = 904
+    HorzScrollBar.Visible = False
+    VertScrollBar.Increment = 34
+    VertScrollBar.Tracking = True
+    BorderStyle = bsNone
+    Color = 1512206
+    ParentColor = False
+    TabOrder = 0
+  end
+  object LogMemo: TMemo
+    Left = 28
+    Height = 150
+    Top = 590
+    Width = 884
+    BorderStyle = bsNone
+    ParentFont = False
+    ReadOnly = True
+    ScrollBars = ssAutoVertical
+    TabOrder = 1
+    Visible = False
+  end
+  object AnimTimer: TTimer
+    Enabled = False
+    Interval = 16
+    OnTimer = AnimTimerTimer
+    Left = 48
+    Top = 24
+  end
+end
