@@ -71,6 +71,10 @@ Gran parte della finestra è disegnata dal codice, quindi nell'editor visuale ap
 Usa i comandi di Colibrì: `coli stop`, `coli setup --model … --no-start` e poi `coli start --background`.
 Prima conserva una copia del file `setup.json` di Colibrì, che riscrive se un passaggio non riesce.
 
+## Autore
+
+Giuseppe Buttafuoco · [www.weaverspider.com](https://www.weaverspider.com)
+
 ## Licenza
 
 [Apache License 2.0](LICENSE). Copyright 2026 Giuseppe Buttafuoco.

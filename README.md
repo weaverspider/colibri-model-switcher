@@ -71,6 +71,10 @@ Most of the window is drawn by code, so it looks almost empty in the form design
 It runs Colibrì's own commands: `coli stop`, `coli setup --model … --no-start`, then `coli start --background`.
 Before that it keeps a copy of Colibrì's `setup.json`, which it writes back if a step fails.
 
+## Author
+
+Giuseppe Buttafuoco · [www.weaverspider.com](https://www.weaverspider.com)
+
 ## License
 
 [Apache License 2.0](LICENSE). Copyright 2026 Giuseppe Buttafuoco.

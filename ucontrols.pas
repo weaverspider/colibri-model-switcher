@@ -48,6 +48,8 @@ type
     procedure Write(const S: string; X, Y, W: Integer; AAlign: TAlignment = taLeftJustify);
   public
     constructor Create(AOwner: TComponent); override;
+    { The mouse is over the control }
+    property MouseInClient: Boolean read FHot;
     property OnClick;
   end;
 

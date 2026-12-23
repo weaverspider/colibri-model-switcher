@@ -21,6 +21,8 @@ const
   PROJECT_URL = 'https://github.com/weaverspider/colibri-model-switcher';
   COLIBRI_URL = 'https://github.com/JustVugg/colibri';
   AUTHOR = 'Giuseppe Buttafuoco';
+  SITE_NAME = 'www.weaverspider.com';
+  SITE_URL = 'https://www.weaverspider.com';
 
 type
   { Everything in the window that is not a button }
@@ -32,12 +34,19 @@ type
     constructor Create(AOwner: TComponent); override;
   end;
 
+  { A text link inside the panel }
+  TLink = class(TFlatControl)
+  protected
+    procedure Paint; override;
+  end;
+
   TAboutForm = class(TForm)
   private
     procedure KeyClose(Sender: TObject; var Key: Word; Shift: TShiftState);
     procedure CloseClick(Sender: TObject);
     procedure ProjectClick(Sender: TObject);
     procedure ColibriClick(Sender: TObject);
+    procedure SiteClick(Sender: TObject);
     function AddButton(const ACaption: string; AStyle: TBtnStyle; X, W: Integer;
       AClick: TNotifyEvent): TFlatButton;
   protected
@@ -107,7 +116,7 @@ begin
   G := TGdi.Create(Canvas.Handle);
   try
     G.Bird(Pad, S(26), S(64));
-    G.RoundRect(Pad, S(194), W, S(104), S(12), clPanel);
+    G.RoundRect(Pad, S(194), W, S(132), S(12), clPanel);
   finally
     G.Free;
   end;
@@ -129,11 +138,30 @@ begin
 
   Y := S(207);
   Row(T('Author', 'Autore'), AUTHOR);
+  Row(T('Website', 'Sito'), '');   // the link itself is a TLink
   Row(T('License', 'Licenza'), 'Apache License 2.0');
   if Folder <> '' then
     Row('Colibrì', ExtractFileName(ExcludeTrailingPathDelimiter(Folder)))
   else
     Row('Colibrì', T('not found', 'non trovato'));
+end;
+
+{ TLink }
+
+procedure TLink.Paint;
+begin
+  Canvas.Brush.Style := Graphics.bsSolid;
+  Canvas.Brush.Color := clPanel;
+  Canvas.FillRect(ClientRect);
+  if MouseInClient or Focused then
+    SetFont(13, clAccentHi)
+  else
+    SetFont(13, clAccent);
+  if MouseInClient or Focused then
+    Canvas.Font.Style := [fsUnderline]
+  else
+    Canvas.Font.Style := [];
+  Self.Write(Caption, 0, 0, Width);
 end;
 
 { TAboutForm }
@@ -142,6 +170,7 @@ constructor TAboutForm.CreateAbout(AOwner: TForm; const ColibriFolder: string);
 var
   Panel: TAboutPanel;
   CloseBtn: TFlatButton;
+  Site: TLink;
 begin
   inherited CreateNew(AOwner);
   Scaled := False;   // sizes below already follow the screen scale
@@ -152,15 +181,22 @@ begin
   KeyPreview := True;
   OnKeyDown := @KeyClose;
   ClientWidth := S(500);
-  ClientHeight := S(374);
+  ClientHeight := S(402);
 
   Panel := TAboutPanel.Create(Self);
   Panel.Parent := Self;
   Panel.Version := ProgramVersion;
   Panel.Folder := ColibriFolder;
-  Panel.SetBounds(0, 0, ClientWidth, S(312));
+  Panel.SetBounds(0, 0, ClientWidth, S(340));
   Panel.Hint := ColibriFolder;
   Panel.ShowHint := ColibriFolder <> '';
+
+  Site := TLink.Create(Self);
+  Site.Parent := Self;
+  Site.Caption := SITE_NAME;
+  Site.OnClick := @SiteClick;
+  Site.SetBounds(S(140), S(235), S(150), S(22));
+  Site.BringToFront;
 
   AddButton(T('Project page', 'Pagina del progetto'), bsNormal, S(26), S(164), @ProjectClick);
   AddButton(T('Colibrì page', 'Pagina di Colibrì'), bsNormal, S(198), S(144), @ColibriClick);
@@ -189,7 +225,7 @@ begin
   Result.Caption := ACaption;
   Result.Style := AStyle;
   Result.OnClick := AClick;
-  Result.SetBounds(X, S(314), W, S(40));
+  Result.SetBounds(X, S(342), W, S(40));
 end;
 
 procedure TAboutForm.KeyClose(Sender: TObject; var Key: Word; Shift: TShiftState);
@@ -210,6 +246,11 @@ end;
 procedure TAboutForm.ColibriClick(Sender: TObject);
 begin
   OpenURL(COLIBRI_URL);
+end;
+
+procedure TAboutForm.SiteClick(Sender: TObject);
+begin
+  OpenURL(SITE_URL);
 end;
 
 procedure ShowAbout(Owner: TForm; const ColibriFolder: string);
