@@ -25,7 +25,7 @@ It does not download models. Incomplete downloads are listed but cannot be selec
 ## Requirements
 
 - Windows 10 or 11, 64-bit
-- Colibrì, already set up once with its `START-HERE.bat` (tested with version 2.4.0)
+- Colibrì, already set up once with its `START-HERE.bat` (tested with versions 2.4.0 and 2.5.0)
 - Python 3.10 or newer, which Colibrì needs too
 
 ## Install

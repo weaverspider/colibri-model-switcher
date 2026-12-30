@@ -25,7 +25,7 @@ Non scarica modelli. I download incompleti compaiono nell'elenco ma non si posso
 ## Requisiti
 
 - Windows 10 o 11 a 64 bit
-- Colibrì, già configurato almeno una volta con `START-HERE.bat` (provato con la versione 2.4.0)
+- Colibrì, già configurato almeno una volta con `START-HERE.bat` (provato con le versioni 2.4.0 e 2.5.0)
 - Python 3.10 o più recente, che serve anche a Colibrì
 
 ## Installazione
