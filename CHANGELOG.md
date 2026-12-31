@@ -3,6 +3,9 @@
 ## 1.1.0
 
 - Parameters window: temperature, top-p, answer length, reasoning, loop detection, chat memory and context
+- Install module button: adds what the parameters need to Colibrì's server, keeping the original file
+- Export and import of the parameters as a file
+- Instructions inside the program (also with F1)
 - The chosen context is kept when switching model
 - Models outside Colibrì's catalog show their own name instead of their family's
 

@@ -18,6 +18,8 @@ The other way is to stop Colibrì and run its setup again from a command line. T
 - Puts the previous model back if the new one does not start.
 - Starts and stops Colibrì, and opens its chat.
 - Adjusts the parameters: temperature, answer length, loop detection, chat memory and context.
+- Exports the parameters to a file and imports them, to keep several versions or take them to another PC.
+- Has its instructions inside: the **Instructions** button or F1.
 - Warns you before cutting off an answer in progress.
 - Speaks English and Italian. It follows the language of Windows, and a button changes it.
 
@@ -43,7 +45,7 @@ The program is not signed, so Windows may show a SmartScreen warning the first t
 - **Speeds** are estimates made by Colibrì. They appear after the first switch, because they come out far too low while a model is running.
 - **Closing the program** does not stop Colibrì. Use the **Stop** button for that.
 - **Your settings** are kept in `%LOCALAPPDATA%\ColibriModelli`.
-- **Parameters**, except the context, need a module added to Colibrì's server (`loop_guard.py`), which is part of neither Colibrì nor this project. Without it the window says so and only the context can be changed.
+- **Parameters**, except the context, need a small addition to Colibrì's server. The **Install module** button in the Parameters window does it: it adds `loop_guard.py`, changes `openai_server.py` and keeps the original as `openai_server.py.originale`. Tested with Colibrì 2.4.0 and 2.5.0; when the server differs from what is expected nothing is changed. To go back, put the original in its place. Do it again after installing a new version of Colibrì.
 - **Network:** the program itself only talks to the Colibrì server on your own PC.
 - To force a language for one run, use `ColibriModelli.exe --lang=en` or `--lang=it`.
 
@@ -66,6 +68,9 @@ C:\lazarus\lazbuild.exe ColibriModelli.lpi
 | `ulang.pas` | The two languages |
 | `uabout.pas` | The information window |
 | `uparams.pas` | The parameters window |
+| `uhelp.pas` | The instructions window |
+| `uinstall.pas` | Adds the parameters module to Colibrì's server |
+| `loop_guard.py` | The module, included in the program |
 
 Most of the window is drawn by code, so it looks almost empty in the form designer.
 

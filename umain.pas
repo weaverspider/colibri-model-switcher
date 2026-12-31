@@ -25,7 +25,7 @@ type
   private
     FBrand: TBrand;
     FHero: THero;
-    FOpenBtn, FPowerBtn, FLogBtn, FRefreshBtn, FLangBtn, FAboutBtn, FParamsBtn: TFlatButton;
+    FOpenBtn, FPowerBtn, FLogBtn, FRefreshBtn, FLangBtn, FAboutBtn, FParamsBtn, FHelpBtn: TFlatButton;
     FAutoOpen: TToggle;
     FHeading, FHint, FEmpty: TLabel;
     FRows: array of TModelRow;
@@ -64,6 +64,8 @@ type
     procedure LangClick(Sender: TObject);
     procedure AboutClick(Sender: TObject);
     procedure ParamsClick(Sender: TObject);
+    procedure HelpClick(Sender: TObject);
+    procedure HelpKey(Sender: TObject; var Key: Word; Shift: TShiftState);
   end;
 
 var
@@ -72,7 +74,7 @@ var
 implementation
 
 uses
-  Windows, UxTheme, LazFileUtils, LazUTF8, uLang, uAbout, uParams;
+  Windows, UxTheme, LazFileUtils, LazUTF8, uLang, uAbout, uParams, uHelp;
 
 {$R *.lfm}
 
@@ -170,7 +172,10 @@ begin
 
   FBrand := TBrand.Create(Self);
   FBrand.Parent := Self;
+  FHelpBtn := MakeButton('', bsQuiet, Self, @HelpClick);
   FAboutBtn := MakeButton('Info', bsQuiet, Self, @AboutClick);
+  KeyPreview := True;
+  OnKeyDown := @HelpKey;
   FLangBtn := MakeButton('', bsQuiet, Self, @LangClick);
   FAutoOpen := TToggle.Create(Self);
   FAutoOpen.Parent := Self;
@@ -214,6 +219,7 @@ begin
   FLangBtn.Caption := T('Italiano', 'English');
   FOpenBtn.Caption := T('Open chat', 'Apri la chat');
   FHeading.Caption := T('Installed models', 'Modelli installati');
+  FHelpBtn.Caption := T('Instructions', 'Istruzioni');
   FParamsBtn.Caption := T('Parameters', 'Parametri');
   FRefreshBtn.Caption := T('Refresh', 'Aggiorna');
   if LogMemo.Visible then
@@ -307,10 +313,11 @@ begin
   M := S(28);
   W := ClientWidth - 2 * M;
   FBrand.SetBounds(M, S(20), S(240), S(50));
-  FAutoOpen.SetBounds(ClientWidth - M - S(260), S(28), S(260), S(32));
+  FAutoOpen.SetBounds(ClientWidth - M - S(230), S(28), S(230), S(32));
 
-  FLangBtn.SetBounds(FAutoOpen.Left - S(88), S(28), S(84), S(32));
-  FAboutBtn.SetBounds(FLangBtn.Left - S(64), S(28), S(60), S(32));
+  FLangBtn.SetBounds(FAutoOpen.Left - S(80), S(28), S(76), S(32));
+  FAboutBtn.SetBounds(FLangBtn.Left - S(56), S(28), S(56), S(32));
+  FHelpBtn.SetBounds(FAboutBtn.Left - S(100), S(28), S(100), S(32));
 
   FHero.SetBounds(M, S(84), W, S(128));
   FHero.RightSpace := S(290);
@@ -614,10 +621,20 @@ begin
   ShowAbout(Self, FColi.Folder);
 end;
 
+procedure TMainForm.HelpClick(Sender: TObject);
+begin
+  ShowInstructions(Self);
+end;
+
+procedure TMainForm.HelpKey(Sender: TObject; var Key: Word; Shift: TShiftState);
+begin
+  if Key = VK_F1 then ShowInstructions(Self);
+end;
+
 procedure TMainForm.ParamsClick(Sender: TObject);
 begin
   if (FJob <> nil) or not FColi.Ready then Exit;
-  if not ShowParams(Self, FColi.Folder, FStatus.State in [ssReady, ssLoading]) then Exit;
+  if not ShowParams(Self, FColi, FStatus.State in [ssReady, ssLoading]) then Exit;
   if FStatus.Busy and (MessageDlg(T('Colibrì Models', 'Colibrì Modelli'),
     T('Colibrì is answering a question. Restarting now will cut the answer off.', 'Colibrì sta rispondendo a una domanda. Se lo riavvii adesso, la risposta si interrompe.') +
     LineEnding + LineEnding + T('Restart anyway?', 'Riavviare comunque?'), mtConfirmation, [mbYes, mbNo], 0) <> mrYes) then Exit;

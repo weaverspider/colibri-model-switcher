@@ -12,6 +12,9 @@
         <DpiAware Value="True"/>
       </XPManifest>
       <Icon Value="0"/>
+      <Resources Count="1">
+        <Resource_0 FileName="loop_guard.py" Type="RCDATA" ResourceName="LOOP_GUARD"/>
+      </Resources>
     </General>
     <VersionInfo>
       <UseVersionInfo Value="True"/>
@@ -76,6 +79,16 @@
         <Filename Value="uparams.pas"/>
         <IsPartOfProject Value="True"/>
         <UnitName Value="uParams"/>
+      </Unit>
+      <Unit>
+        <Filename Value="uinstall.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="uInstall"/>
+      </Unit>
+      <Unit>
+        <Filename Value="uhelp.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="uHelp"/>
       </Unit>
     </Units>
   </ProjectOptions>
