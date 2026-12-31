@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- Parameters window: temperature, top-p, answer length, reasoning, loop detection, chat memory and context
+- The chosen context is kept when switching model
+- Models outside Colibrì's catalog show their own name instead of their family's
+
 ## 1.0.0
 
 First release.

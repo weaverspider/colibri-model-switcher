@@ -17,6 +17,7 @@ The other way is to stop Colibrì and run its setup again from a command line. T
 - Switches model in one click: it stops the current one, configures the new one, waits until it is ready and opens the chat.
 - Puts the previous model back if the new one does not start.
 - Starts and stops Colibrì, and opens its chat.
+- Adjusts the parameters: temperature, answer length, loop detection, chat memory and context.
 - Warns you before cutting off an answer in progress.
 - Speaks English and Italian. It follows the language of Windows, and a button changes it.
 
@@ -42,6 +43,7 @@ The program is not signed, so Windows may show a SmartScreen warning the first t
 - **Speeds** are estimates made by Colibrì. They appear after the first switch, because they come out far too low while a model is running.
 - **Closing the program** does not stop Colibrì. Use the **Stop** button for that.
 - **Your settings** are kept in `%LOCALAPPDATA%\ColibriModelli`.
+- **Parameters**, except the context, need a module added to Colibrì's server (`loop_guard.py`), which is part of neither Colibrì nor this project. Without it the window says so and only the context can be changed.
 - **Network:** the program itself only talks to the Colibrì server on your own PC.
 - To force a language for one run, use `ColibriModelli.exe --lang=en` or `--lang=it`.
 
@@ -63,6 +65,7 @@ C:\lazarus\lazbuild.exe ColibriModelli.lpi
 | `ucolibri.pas` | Finding Colibrì, reading its state, switching model |
 | `ulang.pas` | The two languages |
 | `uabout.pas` | The information window |
+| `uparams.pas` | The parameters window |
 
 Most of the window is drawn by code, so it looks almost empty in the form designer.
 

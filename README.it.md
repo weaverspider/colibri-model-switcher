@@ -17,6 +17,7 @@ L'alternativa è spegnere Colibrì e rifare la configurazione da riga di comando
 - Cambia modello con un clic: spegne quello attuale, configura il nuovo, aspetta che sia pronto e apre la chat.
 - Rimette il modello precedente se quello nuovo non parte.
 - Accende e spegne Colibrì, e ne apre la chat.
+- Regola i parametri: temperatura, lunghezza delle risposte, blocco dei loop, memoria della chat e contesto.
 - Ti avvisa prima di interrompere una risposta in corso.
 - È in italiano e in inglese. Segue la lingua di Windows, e un pulsante permette di cambiarla.
 
@@ -42,6 +43,7 @@ Il programma non è firmato, quindi la prima volta Windows può mostrare un avvi
 - **Le velocità** sono stime fatte da Colibrì. Compaiono dopo il primo cambio, perché con un modello acceso risultano molto più basse del vero.
 - **Chiudere il programma** non spegne Colibrì. Per quello c'è il pulsante **Spegni**.
 - **Le impostazioni** sono in `%LOCALAPPDATA%\ColibriModelli`.
+- **I parametri**, tranne il contesto, richiedono un modulo aggiunto al server di Colibrì (`loop_guard.py`), che non fa parte di Colibrì né di questo progetto. Se manca, la finestra lo dice e lascia cambiare solo il contesto.
 - **Rete:** il programma comunica solo con il server Colibrì sul tuo PC.
 - Per forzare la lingua di un singolo avvio usa `ColibriModelli.exe --lang=en` oppure `--lang=it`.
 
@@ -63,6 +65,7 @@ C:\lazarus\lazbuild.exe ColibriModelli.lpi
 | `ucolibri.pas` | Ricerca di Colibrì, lettura dello stato, cambio di modello |
 | `ulang.pas` | Le due lingue |
 | `uabout.pas` | La finestra Informazioni |
+| `uparams.pas` | La finestra Parametri |
 
 Gran parte della finestra è disegnata dal codice, quindi nell'editor visuale appare quasi vuota.
 

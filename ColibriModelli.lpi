@@ -16,6 +16,7 @@
     <VersionInfo>
       <UseVersionInfo Value="True"/>
       <MajorVersionNr Value="1"/>
+      <MinorVersionNr Value="1"/>
       <StringTable FileDescription="Colibrì model switcher" ProductName="Colibrì Models"/>
     </VersionInfo>
     <BuildModes>
@@ -70,6 +71,11 @@
         <Filename Value="uabout.pas"/>
         <IsPartOfProject Value="True"/>
         <UnitName Value="uAbout"/>
+      </Unit>
+      <Unit>
+        <Filename Value="uparams.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="uParams"/>
       </Unit>
     </Units>
   </ProjectOptions>

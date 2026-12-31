@@ -25,7 +25,7 @@ type
   private
     FBrand: TBrand;
     FHero: THero;
-    FOpenBtn, FPowerBtn, FLogBtn, FRefreshBtn, FLangBtn, FAboutBtn: TFlatButton;
+    FOpenBtn, FPowerBtn, FLogBtn, FRefreshBtn, FLangBtn, FAboutBtn, FParamsBtn: TFlatButton;
     FAutoOpen: TToggle;
     FHeading, FHint, FEmpty: TLabel;
     FRows: array of TModelRow;
@@ -63,6 +63,7 @@ type
     procedure ToggleClick(Sender: TObject);
     procedure LangClick(Sender: TObject);
     procedure AboutClick(Sender: TObject);
+    procedure ParamsClick(Sender: TObject);
   end;
 
 var
@@ -71,7 +72,7 @@ var
 implementation
 
 uses
-  Windows, UxTheme, LazFileUtils, LazUTF8, uLang, uAbout;
+  Windows, UxTheme, LazFileUtils, LazUTF8, uLang, uAbout, uParams;
 
 {$R *.lfm}
 
@@ -184,6 +185,7 @@ begin
 
   FHeading := MakeLabel(17, clInk, True);
   FHint := MakeLabel(12, clMuted, False);
+  FParamsBtn := MakeButton('', bsNormal, Self, @ParamsClick);
   FRefreshBtn := MakeButton('', bsQuiet, Self, @RefreshClick);
   FLogBtn := MakeButton('', bsQuiet, Self, @LogClick);
 
@@ -212,6 +214,7 @@ begin
   FLangBtn.Caption := T('Italiano', 'English');
   FOpenBtn.Caption := T('Open chat', 'Apri la chat');
   FHeading.Caption := T('Installed models', 'Modelli installati');
+  FParamsBtn.Caption := T('Parameters', 'Parametri');
   FRefreshBtn.Caption := T('Refresh', 'Aggiorna');
   if LogMemo.Visible then
     FLogBtn.Caption := T('Hide', 'Nascondi')
@@ -318,6 +321,7 @@ begin
   FHeading.SetBounds(M, Y, S(200), S(26));
   FLogBtn.SetBounds(ClientWidth - M - S(84), Y - S(4), S(84), S(32));
   FRefreshBtn.SetBounds(FLogBtn.Left - S(88), Y - S(4), S(88), S(32));
+  FParamsBtn.SetBounds(FRefreshBtn.Left - S(120), Y - S(6), S(112), S(36));
   FHint.Left := FHeading.Left + FHeading.Canvas.TextWidth(FHeading.Caption) + S(24);
   FHint.Top := Y + S(5);
   Inc(Y, S(38));
@@ -463,6 +467,7 @@ begin
   FPowerBtn.Enabled := (FJob = nil) and FColi.Ready and (FStatus.State <> ssUnknown) and (FStatus.ModelDir <> '');
   FOpenBtn.Enabled := (FJob = nil) and (FStatus.State = ssReady);
   FRefreshBtn.Enabled := FJob = nil;
+  FParamsBtn.Enabled := (FJob = nil) and FColi.Ready;
   FLangBtn.Enabled := FJob = nil;
   AnimTimer.Enabled := FHero.Tone = toneBusy;
   FHero.Hint := FHero.Detail;
@@ -607,6 +612,16 @@ end;
 procedure TMainForm.AboutClick(Sender: TObject);
 begin
   ShowAbout(Self, FColi.Folder);
+end;
+
+procedure TMainForm.ParamsClick(Sender: TObject);
+begin
+  if (FJob <> nil) or not FColi.Ready then Exit;
+  if not ShowParams(Self, FColi.Folder, FStatus.State in [ssReady, ssLoading]) then Exit;
+  if FStatus.Busy and (MessageDlg(T('Colibrì Models', 'Colibrì Modelli'),
+    T('Colibrì is answering a question. Restarting now will cut the answer off.', 'Colibrì sta rispondendo a una domanda. Se lo riavvii adesso, la risposta si interrompe.') +
+    LineEnding + LineEnding + T('Restart anyway?', 'Riavviare comunque?'), mtConfirmation, [mbYes, mbNo], 0) <> mrYes) then Exit;
+  StartJob(jkRestart, Default(TModelInfo));
 end;
 
 procedure TMainForm.AnimTimerTimer(Sender: TObject);

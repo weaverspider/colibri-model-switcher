@@ -11,7 +11,7 @@ unit uColibri;
 interface
 
 uses
-  Classes, SysUtils;
+  Classes, SysUtils, fpjson;
 
 type
   TSrvState = (ssUnknown, ssStopped, ssLoading, ssReady);
@@ -53,7 +53,7 @@ type
     property Python: string read FPython;
   end;
 
-  TJobKind = (jkSwitch, jkStart, jkStop);
+  TJobKind = (jkSwitch, jkStart, jkStop, jkRestart);
   TJobEvent = procedure(const Title, Detail: string) of object;
 
   { One operation on the server, off the window's thread }
@@ -116,10 +116,20 @@ function ScanModels: TModelArray;
 function CatalogStale(ServerIdle: Boolean): Boolean;
 function SameDir(const A, B: string): Boolean;
 
+function ReadText(const Path: string): string;
+{ Written beside the old file and then swapped with it: never half a file }
+procedure ReplaceText(const Path, Text: string);
+{ An object to free, or nil }
+function LoadObject(const Path: string): TJSONObject;
+{ The context chosen for Colibrì, 0 when automatic }
+function SavedContext: Integer;
+{ True when it was a different one. Used by Colibrì from its next start }
+function SaveContext(Tokens: Integer): Boolean;
+
 implementation
 
 uses
-  Windows, Process, fpjson, jsonparser, fphttpclient, LazFileUtils, LazUTF8, FileUtil, uLang;
+  Windows, Process, jsonparser, fphttpclient, LazFileUtils, LazUTF8, FileUtil, uLang;
 
 const
   LOAD_LIMIT_SEC = 900;
@@ -174,6 +184,13 @@ begin
   finally
     F.Free;
   end;
+end;
+
+procedure ReplaceText(const Path, Text: string);
+begin
+  WriteText(Path + '.tmp', Text);
+  if not MoveFileExW(PWideChar(UTF8ToUTF16(Path + '.tmp')), PWideChar(UTF8ToUTF16(Path)),
+    MOVEFILE_REPLACE_EXISTING) then RaiseLastOSError;
 end;
 
 { A JSON object to free, or nil when the text is not one }
@@ -231,6 +248,52 @@ begin
   if O = nil then Exit;
   D := O.Find(Key);
   if D is TJSONObject then Result := TJSONObject(D);
+end;
+
+function SavedContext: Integer;
+var
+  Cfg: TJSONObject;
+begin
+  Cfg := LoadObject(ConfigPath);
+  try
+    Result := Round(Num(Cfg, 'ctx'));
+  finally
+    Cfg.Free;
+  end;
+end;
+
+function SaveContext(Tokens: Integer): Boolean;
+var
+  Cfg: TJSONObject;
+  Args: TJSONData;
+  I: Integer;
+begin
+  Result := SavedContext <> Tokens;
+  if not Result then Exit;
+  Cfg := LoadObject(ConfigPath);
+  if Cfg = nil then
+    raise Exception.Create(T('Colibrì is not configured yet.', 'Colibrì non è ancora configurato.'));
+  try
+    Args := Cfg.Find('args');
+    if not (Args is TJSONArray) then
+      raise Exception.Create(T('Colibrì''s configuration is incomplete.', 'La configurazione di Colibrì è incompleta.'));
+    for I := Args.Count - 2 downto 0 do
+      if (Args.Items[I].JSONType = jtString) and (Args.Items[I].AsString = '--ctx') then
+      begin
+        TJSONArray(Args).Delete(I + 1);
+        TJSONArray(Args).Delete(I);
+        Break;
+      end;
+    if Tokens > 0 then
+    begin
+      TJSONArray(Args).Add('--ctx');
+      TJSONArray(Args).Add(IntToStr(Tokens));
+    end;
+    Cfg.Integers['ctx'] := Tokens;
+    ReplaceText(ConfigPath, Cfg.FormatJSON);
+  finally
+    Cfg.Free;
+  end;
 end;
 
 function HttpGet(const Url: string; TimeoutMs: Integer): string;
@@ -297,6 +360,8 @@ begin
     begin
       Result.ModelDir := Str(Cfg, 'model_dir');
       Result.ModelName := Str(Sub(Cfg, 'model'), 'name', ExtractFileName(Result.ModelDir));
+      { for a model outside the catalog Colibrì writes the name of its family }
+      if Str(Sub(Cfg, 'model'), 'id') = '' then Result.ModelName := ExtractFileName(Result.ModelDir);
       Result.Backend := Str(Cfg, 'backend');
       Result.Gpu := Str(Cfg, 'gpu');
       Result.Host := Str(Cfg, 'host', '127.0.0.1');
@@ -813,12 +878,14 @@ end;
 
 procedure TJob.DoSwitch;
 var
-  Old, Root, Why: string;
+  Old, Root, Why, Context: string;
   Before: TSrvStatus;
   Restored: Boolean;
 begin
   Before := ReadStatus(True);
   Old := ReadText(ConfigPath);
+  { Colibrì forgets the chosen context at each setup }
+  Context := IntToStr(SavedContext);
   try
     if Before.State <> ssStopped then
     begin
@@ -835,11 +902,11 @@ begin
     begin
       Root := ChompPathDelim(ExtractFilePath(ChompPathDelim(FModel.Path)));
       Command(['setup', '--model', FModel.Id, '--dir', Root, '--host', Before.Host,
-        '--port', IntToStr(Before.Port), '--yes', '--no-start'], T('Setup failed', 'Configurazione non riuscita'));
+        '--port', IntToStr(Before.Port), '--ctx', Context, '--yes', '--no-start'], T('Setup failed', 'Configurazione non riuscita'));
     end
     else
       Command(['setup', '--model-dir', FModel.Path, '--host', Before.Host,
-        '--port', IntToStr(Before.Port), '--yes', '--no-start'], T('Setup failed', 'Configurazione non riuscita'));
+        '--port', IntToStr(Before.Port), '--ctx', Context, '--yes', '--no-start'], T('Setup failed', 'Configurazione non riuscita'));
     Step(T('Loading ', 'Carico ') + FModel.Name, T('The first time can take a few minutes', 'La prima volta può richiedere qualche minuto'));
     CanAbandon := True;
     Command(['start', '--background', '--no-browser'], T('Start failed', 'Avvio non riuscito'));
@@ -880,8 +947,13 @@ begin
     St := ReadStatus(False);
     case FKind of
       jkSwitch: DoSwitch;
-      jkStart:
+      jkStart, jkRestart:
         begin
+          if FKind = jkRestart then
+          begin
+            Step(T('Stopping Colibrì', 'Spengo Colibrì'), St.ModelName);
+            Command(['stop', '--port', IntToStr(St.Port)], T('Could not stop Colibrì', 'Non riesco a spegnere Colibrì'));
+          end;
           Step(T('Loading ', 'Carico ') + St.ModelName, T('The first time can take a few minutes', 'La prima volta può richiedere qualche minuto'));
           CanAbandon := True;
           Command(['start', '--background', '--no-browser'], T('Start failed', 'Avvio non riuscito'));
