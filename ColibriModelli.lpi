@@ -12,10 +12,14 @@
         <DpiAware Value="True"/>
       </XPManifest>
       <Icon Value="0"/>
+      <Resources Count="1">
+        <Resource_0 FileName="loop_guard.py" Type="RCDATA" ResourceName="LOOP_GUARD"/>
+      </Resources>
     </General>
     <VersionInfo>
       <UseVersionInfo Value="True"/>
       <MajorVersionNr Value="1"/>
+      <MinorVersionNr Value="1"/>
       <StringTable FileDescription="Colibrì model switcher" ProductName="Colibrì Models"/>
     </VersionInfo>
     <BuildModes>
@@ -70,6 +74,21 @@
         <Filename Value="uabout.pas"/>
         <IsPartOfProject Value="True"/>
         <UnitName Value="uAbout"/>
+      </Unit>
+      <Unit>
+        <Filename Value="uparams.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="uParams"/>
+      </Unit>
+      <Unit>
+        <Filename Value="uinstall.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="uInstall"/>
+      </Unit>
+      <Unit>
+        <Filename Value="uhelp.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="uHelp"/>
       </Unit>
     </Units>
   </ProjectOptions>

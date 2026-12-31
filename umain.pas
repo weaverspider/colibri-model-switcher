@@ -25,7 +25,7 @@ type
   private
     FBrand: TBrand;
     FHero: THero;
-    FOpenBtn, FPowerBtn, FLogBtn, FRefreshBtn, FLangBtn, FAboutBtn: TFlatButton;
+    FOpenBtn, FPowerBtn, FLogBtn, FRefreshBtn, FLangBtn, FAboutBtn, FParamsBtn, FHelpBtn: TFlatButton;
     FAutoOpen: TToggle;
     FHeading, FHint, FEmpty: TLabel;
     FRows: array of TModelRow;
@@ -63,6 +63,9 @@ type
     procedure ToggleClick(Sender: TObject);
     procedure LangClick(Sender: TObject);
     procedure AboutClick(Sender: TObject);
+    procedure ParamsClick(Sender: TObject);
+    procedure HelpClick(Sender: TObject);
+    procedure HelpKey(Sender: TObject; var Key: Word; Shift: TShiftState);
   end;
 
 var
@@ -71,7 +74,7 @@ var
 implementation
 
 uses
-  Windows, UxTheme, LazFileUtils, LazUTF8, uLang, uAbout;
+  Windows, UxTheme, LazFileUtils, LazUTF8, uLang, uAbout, uParams, uHelp;
 
 {$R *.lfm}
 
@@ -169,7 +172,10 @@ begin
 
   FBrand := TBrand.Create(Self);
   FBrand.Parent := Self;
+  FHelpBtn := MakeButton('', bsQuiet, Self, @HelpClick);
   FAboutBtn := MakeButton('Info', bsQuiet, Self, @AboutClick);
+  KeyPreview := True;
+  OnKeyDown := @HelpKey;
   FLangBtn := MakeButton('', bsQuiet, Self, @LangClick);
   FAutoOpen := TToggle.Create(Self);
   FAutoOpen.Parent := Self;
@@ -184,6 +190,7 @@ begin
 
   FHeading := MakeLabel(17, clInk, True);
   FHint := MakeLabel(12, clMuted, False);
+  FParamsBtn := MakeButton('', bsNormal, Self, @ParamsClick);
   FRefreshBtn := MakeButton('', bsQuiet, Self, @RefreshClick);
   FLogBtn := MakeButton('', bsQuiet, Self, @LogClick);
 
@@ -212,6 +219,8 @@ begin
   FLangBtn.Caption := T('Italiano', 'English');
   FOpenBtn.Caption := T('Open chat', 'Apri la chat');
   FHeading.Caption := T('Installed models', 'Modelli installati');
+  FHelpBtn.Caption := T('Instructions', 'Istruzioni');
+  FParamsBtn.Caption := T('Parameters', 'Parametri');
   FRefreshBtn.Caption := T('Refresh', 'Aggiorna');
   if LogMemo.Visible then
     FLogBtn.Caption := T('Hide', 'Nascondi')
@@ -304,10 +313,11 @@ begin
   M := S(28);
   W := ClientWidth - 2 * M;
   FBrand.SetBounds(M, S(20), S(240), S(50));
-  FAutoOpen.SetBounds(ClientWidth - M - S(260), S(28), S(260), S(32));
+  FAutoOpen.SetBounds(ClientWidth - M - S(230), S(28), S(230), S(32));
 
-  FLangBtn.SetBounds(FAutoOpen.Left - S(88), S(28), S(84), S(32));
-  FAboutBtn.SetBounds(FLangBtn.Left - S(64), S(28), S(60), S(32));
+  FLangBtn.SetBounds(FAutoOpen.Left - S(80), S(28), S(76), S(32));
+  FAboutBtn.SetBounds(FLangBtn.Left - S(56), S(28), S(56), S(32));
+  FHelpBtn.SetBounds(FAboutBtn.Left - S(100), S(28), S(100), S(32));
 
   FHero.SetBounds(M, S(84), W, S(128));
   FHero.RightSpace := S(290);
@@ -318,6 +328,7 @@ begin
   FHeading.SetBounds(M, Y, S(200), S(26));
   FLogBtn.SetBounds(ClientWidth - M - S(84), Y - S(4), S(84), S(32));
   FRefreshBtn.SetBounds(FLogBtn.Left - S(88), Y - S(4), S(88), S(32));
+  FParamsBtn.SetBounds(FRefreshBtn.Left - S(120), Y - S(6), S(112), S(36));
   FHint.Left := FHeading.Left + FHeading.Canvas.TextWidth(FHeading.Caption) + S(24);
   FHint.Top := Y + S(5);
   Inc(Y, S(38));
@@ -463,6 +474,7 @@ begin
   FPowerBtn.Enabled := (FJob = nil) and FColi.Ready and (FStatus.State <> ssUnknown) and (FStatus.ModelDir <> '');
   FOpenBtn.Enabled := (FJob = nil) and (FStatus.State = ssReady);
   FRefreshBtn.Enabled := FJob = nil;
+  FParamsBtn.Enabled := (FJob = nil) and FColi.Ready;
   FLangBtn.Enabled := FJob = nil;
   AnimTimer.Enabled := FHero.Tone = toneBusy;
   FHero.Hint := FHero.Detail;
@@ -607,6 +619,26 @@ end;
 procedure TMainForm.AboutClick(Sender: TObject);
 begin
   ShowAbout(Self, FColi.Folder);
+end;
+
+procedure TMainForm.HelpClick(Sender: TObject);
+begin
+  ShowInstructions(Self);
+end;
+
+procedure TMainForm.HelpKey(Sender: TObject; var Key: Word; Shift: TShiftState);
+begin
+  if Key = VK_F1 then ShowInstructions(Self);
+end;
+
+procedure TMainForm.ParamsClick(Sender: TObject);
+begin
+  if (FJob <> nil) or not FColi.Ready then Exit;
+  if not ShowParams(Self, FColi, FStatus.State in [ssReady, ssLoading]) then Exit;
+  if FStatus.Busy and (MessageDlg(T('Colibrì Models', 'Colibrì Modelli'),
+    T('Colibrì is answering a question. Restarting now will cut the answer off.', 'Colibrì sta rispondendo a una domanda. Se lo riavvii adesso, la risposta si interrompe.') +
+    LineEnding + LineEnding + T('Restart anyway?', 'Riavviare comunque?'), mtConfirmation, [mbYes, mbNo], 0) <> mrYes) then Exit;
+  StartJob(jkRestart, Default(TModelInfo));
 end;
 
 procedure TMainForm.AnimTimerTimer(Sender: TObject);

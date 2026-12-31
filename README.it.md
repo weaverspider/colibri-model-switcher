@@ -17,6 +17,9 @@ L'alternativa è spegnere Colibrì e rifare la configurazione da riga di comando
 - Cambia modello con un clic: spegne quello attuale, configura il nuovo, aspetta che sia pronto e apre la chat.
 - Rimette il modello precedente se quello nuovo non parte.
 - Accende e spegne Colibrì, e ne apre la chat.
+- Regola i parametri: temperatura, lunghezza delle risposte, blocco dei loop, memoria della chat e contesto.
+- Esporta i parametri in un file e li importa, per conservarne più versioni o portarli su un altro PC.
+- Ha le istruzioni al suo interno: pulsante **Istruzioni** o tasto F1.
 - Ti avvisa prima di interrompere una risposta in corso.
 - È in italiano e in inglese. Segue la lingua di Windows, e un pulsante permette di cambiarla.
 
@@ -42,6 +45,7 @@ Il programma non è firmato, quindi la prima volta Windows può mostrare un avvi
 - **Le velocità** sono stime fatte da Colibrì. Compaiono dopo il primo cambio, perché con un modello acceso risultano molto più basse del vero.
 - **Chiudere il programma** non spegne Colibrì. Per quello c'è il pulsante **Spegni**.
 - **Le impostazioni** sono in `%LOCALAPPDATA%\ColibriModelli`.
+- **I parametri**, tranne il contesto, richiedono una piccola aggiunta al server di Colibrì. La installa il pulsante **Installa modulo**, nella finestra Parametri: aggiunge `loop_guard.py`, modifica `openai_server.py` e conserva l'originale come `openai_server.py.originale`. Provato con Colibrì 2.4.0 e 2.5.0; se il server è diverso da quello previsto non cambia nulla. Per tornare indietro rimetti l'originale al suo posto. Va rifatto quando installi una nuova versione di Colibrì.
 - **Rete:** il programma comunica solo con il server Colibrì sul tuo PC.
 - Per forzare la lingua di un singolo avvio usa `ColibriModelli.exe --lang=en` oppure `--lang=it`.
 
@@ -63,6 +67,10 @@ C:\lazarus\lazbuild.exe ColibriModelli.lpi
 | `ucolibri.pas` | Ricerca di Colibrì, lettura dello stato, cambio di modello |
 | `ulang.pas` | Le due lingue |
 | `uabout.pas` | La finestra Informazioni |
+| `uparams.pas` | La finestra Parametri |
+| `uhelp.pas` | La finestra Istruzioni |
+| `uinstall.pas` | Aggiunge il modulo dei parametri al server di Colibrì |
+| `loop_guard.py` | Il modulo, incluso nel programma |
 
 Gran parte della finestra è disegnata dal codice, quindi nell'editor visuale appare quasi vuota.
 
