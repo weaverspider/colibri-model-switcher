@@ -23,6 +23,11 @@ The other way is to stop Colibrì and run its setup again from a command line. T
 - Warns you before cutting off an answer in progress.
 - Speaks English and Italian. It follows the language of Windows, and a button changes it.
 
+<p>
+  <img src="docs/parameters-en.png" width="43%" alt="The Parameters window, with the values for a small model">
+  <img src="docs/instructions-en.png" width="54%" alt="The instructions inside the program">
+</p>
+
 It does not download models. Incomplete downloads are listed but cannot be selected, so a large download never starts by accident.
 
 ## Requirements

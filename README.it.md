@@ -23,6 +23,11 @@ L'alternativa è spegnere Colibrì e rifare la configurazione da riga di comando
 - Ti avvisa prima di interrompere una risposta in corso.
 - È in italiano e in inglese. Segue la lingua di Windows, e un pulsante permette di cambiarla.
 
+<p>
+  <img src="docs/parameters-it.png" width="43%" alt="La finestra Parametri, con i valori per un modello piccolo">
+  <img src="docs/instructions-it.png" width="54%" alt="Le istruzioni dentro il programma">
+</p>
+
 Non scarica modelli. I download incompleti compaiono nell'elenco ma non si possono scegliere, così uno scaricamento enorme non parte mai per sbaglio.
 
 ## Requisiti
